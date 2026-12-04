@@ -47,6 +47,7 @@ class PengelolaProduk:
         data = self._data_valid(nama, pemilik, kategori, harga, deskripsi, kontak)
         nomor = self.nomor_terakhir + 1
         item = Produk(f"P{nomor:03d}", *data)
+        # Simpan ke file lebih dulu sebelum mengubah state di memori agar tetap sinkron
         self.penyimpanan.simpan_nomor(nomor)
         self.nomor_terakhir = nomor
         self.penyimpanan.simpan_produk(self.produk + [item])
@@ -103,6 +104,7 @@ class PengelolaProduk:
         """Linear Search: memeriksa ID, nama, dan pemilik satu per satu."""
         kata = teks_wajib(kata, "Kata pencarian").casefold()
         hasil = []
+        # Telusuri setiap produk secara berurutan tanpa membedakan huruf besar/kecil
         for item in self.produk:
             if (kata in item.id.casefold() or kata in item.nama.casefold()
                     or kata in item.pemilik.casefold()):
@@ -139,14 +141,17 @@ class PengelolaProduk:
         """Insertion Sort pada salinan daftar, memakai lambda untuk key."""
         if berdasarkan not in ("nama", "harga") or arah not in ("naik", "turun"):
             raise ValueError("Pilihan pengurutan tidak valid.")
+        # Pilih kunci pembanding secara dinamis memakai fungsi lambda
         if berdasarkan == "nama":
             key = lambda item: item.nama.casefold()
         else:
             key = lambda item: item.harga
+        # Salin daftar agar pengurutan tidak mengubah urutan asli di memori
         hasil = self.produk.copy()
         for indeks in range(1, len(hasil)):
             saat_ini = hasil[indeks]
             posisi = indeks - 1
+            # Geser elemen di sebelah kiri ke kanan selama belum sesuai arah urutan
             while posisi >= 0:
                 if arah == "naik" and key(hasil[posisi]) <= key(saat_ini):
                     break
@@ -154,6 +159,7 @@ class PengelolaProduk:
                     break
                 hasil[posisi + 1] = hasil[posisi]
                 posisi -= 1
+            # Sisipkan elemen saat ini pada posisi yang tepat
             hasil[posisi + 1] = saat_ini
         return hasil
 

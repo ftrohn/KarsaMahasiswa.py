@@ -1,6 +1,6 @@
-﻿"""GUI sederhana. Semua pengolahan produk tetap ada di services.py."""
-import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+"""GUI sederhana berbasis Tkinter. Semua pengolahan data tetap berada di services.py."""
+import tkinter as tk  # Library standar Python untuk membangun antarmuka grafis (GUI)
+from tkinter import ttk, messagebox, simpledialog  # Komponen tema modern, popup pesan, dan dialog input
 from .services import PengelolaProduk
 from .storage import KesalahanData
 
@@ -88,20 +88,26 @@ class KarsaMahasiswaGUI:
     def tampilkan(self):
         """Memakai hasil filter, Linear Search, dan Insertion Sort dari service."""
         try:
+            # Ambil pilihan kategori; "Semua kategori" diterjemahkan menjadi string kosong
             kategori = self.kategori.get()
             if kategori == "Semua kategori":
                 kategori = ""
+            # 1. Saring produk menggunakan **kwargs pada filter_produk()
             hasil_filter = self.pengelola.filter_produk(kategori=kategori, harga_minimum=self.minimum.get(), harga_maksimum=self.maksimum.get())
+            # 2. Cari kata kunci memakai Linear Search jika kotak pencarian terisi
             hasil_cari = self.pengelola.daftar_produk()
             if self.cari.get().strip():
                 hasil_cari = self.pengelola.cari_produk(self.cari.get())
+            # 3. Urutkan seluruh data menggunakan Insertion Sort (berdasarkan nama atau harga)
             pilihan = self.urutan.current()
             atribut = "nama" if pilihan < 2 else "harga"
             arah = "naik" if pilihan in (0, 2) else "turun"
             daftar = self.pengelola.urutkan_produk(atribut, arah)
         except ValueError as error:
+            # Tangkap kesalahan batas harga/input pencarian agar UI tidak crash
             messagebox.showerror("Input belum sesuai", str(error), parent=self.root)
             return
+        # Bersihkan baris lama pada tabel Treeview sebelum mengisi data hasil olahan terbaru
         for baris in self.tabel.get_children():
             self.tabel.delete(baris)
         jumlah = 0
@@ -111,7 +117,13 @@ class KarsaMahasiswaGUI:
                 tag = "selang" if jumlah % 2 == 0 else ""
                 self.tabel.insert("", "end", iid=produk.id, values=(produk.id, produk.nama, produk.pemilik, produk.kategori, harga), tags=(tag,))
                 jumlah += 1
-        self.ringkasan.config(text=f"{len(self.pengelola.produk)} produk / {len(self.pengelola.kategori)} kategori")
+        # Gunakan jumlah_per_kategori(*args) untuk menghitung total produk dan jumlah pada kategori aktif
+        total_produk = self.pengelola.jumlah_per_kategori()
+        if kategori:
+            jumlah_kat = self.pengelola.jumlah_per_kategori(kategori)
+            self.ringkasan.config(text=f"{jumlah_kat} produk di {kategori} (Total: {total_produk})")
+        else:
+            self.ringkasan.config(text=f"{total_produk} produk / {len(self.pengelola.kategori)} kategori")
         pesan = f"Menampilkan {jumlah} produk. Pilih baris untuk melihat atau mengubah produk."
         if jumlah == 0:
             pesan = "Belum ada produk yang cocok. Tambahkan produk atau ubah pencarian."
@@ -176,6 +188,7 @@ class KarsaMahasiswaGUI:
                 data[nama] = widget.get().strip()
             data["deskripsi"] = deskripsi.get("1.0", "end").strip()
             try:
+                # Kirim pasangan field sebagai keyword arguments (**data)
                 if produk:
                     self.pengelola.edit_produk(produk.id, **data)
                 else:
@@ -228,12 +241,13 @@ class KarsaMahasiswaGUI:
 def jalankan_gui():
     """Membuka GUI dan menangani kegagalan pembacaan data awal."""
     root = tk.Tk()
-    root.withdraw()
+    root.withdraw()  # Sembunyikan jendela utama dulu sebelum data CSV selesai dimuat
     try:
         KarsaMahasiswaGUI(root)
     except (KesalahanData, OSError) as error:
+        # Jika CSV awal rusak/gagal dibaca, tampilkan error lalu tutup tanpa menimpa file
         messagebox.showerror("Data tidak dapat dibuka", str(error), parent=root)
         root.destroy()
         return
-    root.deiconify()
+    root.deiconify()  # Tampilkan jendela setelah seluruh komponen siap
     root.mainloop()

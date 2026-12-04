@@ -1,3 +1,9 @@
 id,nama,pemilik,kategori,harga,deskripsi,kontak
-P001,ayam geprek,mas aulia,Makanan/Minuman,10000,siap antar free ongkir sekitar kampus,@geprekhot
-P002,lontong sayur,pendo,Makanan/Minuman,13000,lSFNL,08012830
+P001,Ayam Geprek Sambal Matah,Mas Aulia,Makanan/Minuman,12000,Paket nasi ayam geprek gratis antar sekitar kampus,@geprekhot
+P002,Lontong Sayur Medan,Pendo,Makanan/Minuman,13000,Lontong sayur kuah gurih dengan telur balado dan kerupuk,081234567890
+P003,Desain Poster & Feed IG,Rina Putri,Jasa Desain,25000,Jasa desain konten promosi acara kampus revisi maksimal 2 kali,@rina.studio
+P004,Jasa Edit Video Reels,Dimas Pratama,Jasa Desain,45000,Editing video pendek tugas atau promosi UMKM lengkap dengan subtitle,@dimas.cut
+P005,Gantungan Kunci Akrilik Custom,Salsa Nabila,Kerajinan,15000,Gantungan kunci akrilik cetak 2 sisi cocok untuk souvenir himpunan,@salsacraft
+P006,Buket Snack Wisuda,Tia Maharani,Kerajinan,35000,Buket snack rapi bebas pilih warna wrapping untuk hadiah seminar/wisuda,085678901234
+P007,Jasa Print & Jilid Kilat,Bima Sakti,Lainnya,10000,Cetak dokumen warna/hitam putih dan jilid tugas akhir siap antar kos,@bimaprint
+P008,Les Privat Python Dasar,Fajar Nugroho,Lainnya,50000,Bimbingan belajar logika pemrograman dan struktur data per pertemuan,@fajartutor

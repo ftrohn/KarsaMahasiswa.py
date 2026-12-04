@@ -1,4 +1,4 @@
-﻿# Karsa Mahasiswa
+# Karsa Mahasiswa
 
 Karsa Mahasiswa adalah katalog desktop Tkinter dan terminal untuk produk dan jasa usaha kreatif mahasiswa. Pengguna dapat mencatat, melihat, mengubah, menghapus, mencari, memfilter, dan mengurutkan produk. Data disimpan sebagai CSV lokal. Aplikasi ini tidak memerlukan login, pembayaran, jaringan, atau pustaka tambahan.
 
@@ -38,8 +38,8 @@ Folder data ditentukan dari lokasi file proyek. Karena itu, `main.py` juga dapat
 
 | Konsep | Lokasi |
 | --- | --- |
-| Class | `Produk`, `PengelolaProduk`, `PenyimpananCSV`, `KarsaMahasiswaCLI` |
-| `*args` | `PengelolaProduk.jumlah_per_kategori()` |
+| Class | `Produk`, `PengelolaProduk`, `PenyimpananCSV`, `KesalahanData`, `KarsaMahasiswaGUI`, `KarsaMahasiswaCLI` |
+| `*args` | `PengelolaProduk.jumlah_per_kategori()` (dipakai di `gui.py` dan `cli.py`) |
 | `**kwargs` | `PengelolaProduk.filter_produk()` dan `edit_produk()` |
 | `lambda` | Pemilihan key nama atau harga pada `urutkan_produk()` |
 | `with open()` | Pembacaan dan penulisan CSV di `PenyimpananCSV._baca()` dan `_tulis()` |

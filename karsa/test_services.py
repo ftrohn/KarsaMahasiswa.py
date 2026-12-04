@@ -1,8 +1,8 @@
 """Pengujian logika dan CSV dengan folder sementara, tanpa menyentuh data asli."""
 
-import tempfile
-import unittest
-from pathlib import Path
+import tempfile  # Library standar untuk membuat direktori uji sementara yang otomatis terhapus
+import unittest  # Library standar Python untuk menulis dan menjalankan unit test
+from pathlib import Path  # Library standar untuk manipulasi path file lintas OS
 
 from karsa.services import PengelolaProduk
 from karsa.storage import KesalahanData, PenyimpananCSV
@@ -49,6 +49,7 @@ class TestPengelolaProduk(unittest.TestCase):
         self.tambah("C", harga=200)
         self.assertEqual([x.harga for x in self.pengelola.urutkan_produk("harga", "naik")], [100, 200, 300])
         self.assertEqual([x.harga for x in self.pengelola.urutkan_produk("harga", "turun")], [300, 200, 100])
+        self.assertEqual([x.nama for x in self.pengelola.urutkan_produk("nama", "turun")], ["C", "B", "A"])
         self.assertEqual([x.harga for x in self.pengelola.daftar_produk()], [300, 100, 200])
 
     def test_filter_kategori_dan_rentang_harga(self):
@@ -84,6 +85,17 @@ class TestPengelolaProduk(unittest.TestCase):
         with self.assertRaises(KesalahanData):
             PengelolaProduk(PenyimpananCSV(self.temp.name))
         self.assertEqual(path.read_text(encoding="utf-8"), teks)
+
+    def test_jumlah_per_kategori(self):
+        """Agregasi *args menghitung total keseluruhan atau gabungan beberapa kategori."""
+        self.tambah("Kue", kategori="Makanan/Minuman")
+        self.tambah("Poster", kategori="Jasa Desain")
+        self.tambah("Gantungan", kategori="Kerajinan")
+        # Tanpa argumen mengembalikan total semua produk
+        self.assertEqual(self.pengelola.jumlah_per_kategori(), 3)
+        # Dengan 1 atau lebih argumen (tidak peka huruf besar/kecil) menjumlahkan kategori terkait
+        self.assertEqual(self.pengelola.jumlah_per_kategori("makanan/minuman"), 1)
+        self.assertEqual(self.pengelola.jumlah_per_kategori("Makanan/Minuman", "Jasa Desain"), 2)
 
 
 if __name__ == "__main__":

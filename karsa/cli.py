@@ -1,4 +1,4 @@
-﻿"""Antarmuka terminal; seluruh input dan print aplikasi berada di sini."""
+"""Antarmuka terminal; seluruh input dan print aplikasi berada di sini."""
 
 from .services import PengelolaProduk
 from .storage import KesalahanData
@@ -110,6 +110,7 @@ class KarsaMahasiswaCLI:
     def jalankan(self):
         """Menjalankan loop menu dan menangani kesalahan tanpa menutup terminal mendadak."""
         try:
+            # Muat seluruh data CSV saat aplikasi dimulai
             self.pengelola = PengelolaProduk()
         except (KesalahanData, OSError) as kesalahan:
             print(f"Data tidak dapat dibuka: {kesalahan}")
@@ -126,6 +127,8 @@ class KarsaMahasiswaCLI:
                     return
                 if pilihan == "1":
                     self._tabel(self.pengelola.daftar_produk())
+                    # Tampilkan ringkasan total produk memakai jumlah_per_kategori(*args)
+                    print(f"Total produk terdaftar: {self.pengelola.jumlah_per_kategori()}")
                 elif pilihan == "2":
                     self._tambah()
                 elif pilihan == "3":
@@ -146,6 +149,7 @@ class KarsaMahasiswaCLI:
                 else:
                     print("Pilihan menu tidak dikenal.")
             except (ValueError, KesalahanData, OSError) as kesalahan:
+                # Tangani kesalahan validasi atau file agar user bisa lanjut memilih menu
                 print(f"Gagal: {kesalahan}")
             except (EOFError, KeyboardInterrupt):
                 print("\nAplikasi ditutup.")

@@ -1,8 +1,8 @@
 """Membaca dan menulis CSV UTF-8; tidak menimpa file yang rusak."""
 
-import csv
-import os
-from pathlib import Path
+import csv  # Library standar Python untuk membaca/menulis format CSV dengan DictReader dan DictWriter
+import os  # Library standar untuk operasi sistem file seperti os.replace()
+from pathlib import Path  # Library standar untuk menyusun path direktori dan file secara portabel
 
 from .models import Produk
 from .validasi import harga_valid, teks_wajib
@@ -30,15 +30,18 @@ class PenyimpananCSV:
     def _baca(self, path, kolom):
         """Membaca csv.DictReader; file yang belum ada menghasilkan None."""
         try:
+            # Buka file mode baca ('r') menggunakan context manager with open() agar otomatis tertutup
             with open(path, "r", encoding="utf-8", newline="") as berkas:
                 pembaca = csv.DictReader(berkas, strict=True)
                 if pembaca.fieldnames != kolom:
                     raise KesalahanData(f"Format kolom {path.name} tidak sesuai.")
                 baris = list(pembaca)
+                # None muncul di key/value jika jumlah kolom pada baris tidak cocok dengan header
                 if any(None in item or None in item.values() for item in baris):
                     raise KesalahanData(f"Jumlah kolom {path.name} tidak sesuai.")
                 return baris
         except FileNotFoundError:
+            # File yang belum dibuat bukan error; pemanggil akan menganggap data masih kosong
             return None
         except (csv.Error, UnicodeError) as kesalahan:
             raise KesalahanData(f"File {path.name} rusak: {kesalahan}") from kesalahan
@@ -50,10 +53,12 @@ class PenyimpananCSV:
         sementara = path.with_name(path.name + ".tmp")
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
+            # Tulis ke file sementara mode tulis ('w') dahulu agar file asli aman bila proses gagal
             with open(sementara, "w", encoding="utf-8", newline="") as berkas:
                 penulis = csv.DictWriter(berkas, fieldnames=kolom)
                 penulis.writeheader()
                 penulis.writerows(baris)
+            # Ganti file tujuan secara atomik setelah seluruh penulisan selesai
             os.replace(sementara, path)
         except (OSError, csv.Error, UnicodeError, ValueError) as kesalahan:
             raise OSError(f"Gagal menyimpan {path.name}: {kesalahan}") from kesalahan
